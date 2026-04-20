@@ -1,0 +1,118 @@
+﻿@page "/canciones"
+@rendermode InteractiveServer
+
+<h3>Lista de Canciones</h3>
+
+<div class="mb-3">
+    <input class="form-control" placeholder="Nuevo título"
+           @bind="nuevoTitulo" />
+    <button class="btn btn-primary mt-2" @onclick="Agregar">
+        Agregar
+    </button>
+</div>
+
+<div class="mb-3">
+    <input class="form-control" placeholder="Filtrar (ej: summer)"
+           @bind="filtro" />
+</div>
+
+<div class="mb-3">
+    <button class="btn btn-secondary me-2" @onclick="OrdenarAsc">
+        Ordenar A-Z
+    </button>
+    <button class="btn btn-secondary" @onclick="OrdenarDesc">
+        Ordenar Z-A
+    </button>
+</div>
+
+<ul class="list-group">
+    @foreach (var cancion in CancionesFiltradas())
+    {
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+
+            @if (editando == cancion)
+            {
+                <input class="form-control me-2" @bind="tituloEditado" />
+                <button class="btn btn-success btn-sm me-1" @onclick="GuardarEdicion">
+                    Guardar
+                </button>
+            }
+            else
+            {
+                <span>@cancion</span>
+                <div>
+                    <button class="btn btn-warning btn-sm me-1"
+                            @onclick="() => Editar(cancion)">
+                        Editar
+                    </button>
+                    <button class="btn btn-danger btn-sm"
+                            @onclick="() => Eliminar(cancion)">
+                        Eliminar
+                    </button>
+                </div>
+            }
+
+        </li>
+    }
+</ul>
+
+@code {
+    private List<string> canciones = new();
+    private string nuevoTitulo = "";
+    private string filtro = "";
+
+    private string? editando = null;
+    private string tituloEditado = "";
+
+    private void Agregar()
+    {
+        if (!string.IsNullOrWhiteSpace(nuevoTitulo))
+        {
+            canciones.Add(nuevoTitulo);
+            nuevoTitulo = "";
+        }
+    }
+
+    private void Eliminar(string titulo)
+    {
+        canciones.Remove(titulo);
+    }
+
+    private void Editar(string titulo)
+    {
+        editando = titulo;
+        tituloEditado = titulo;
+    }
+
+    private void GuardarEdicion()
+    {
+        if (editando != null)
+        {
+            int index = canciones.IndexOf(editando);
+            if (index != -1)
+            {
+                canciones[index] = tituloEditado;
+            }
+            editando = null;
+        }
+    }
+
+    private void OrdenarAsc()
+    {
+        canciones = canciones.OrderBy(x => x).ToList();
+    }
+
+    private void OrdenarDesc()
+    {
+        canciones = canciones.OrderByDescending(x => x).ToList();
+    }
+
+    private IEnumerable<string> CancionesFiltradas()
+    {
+        if (string.IsNullOrWhiteSpace(filtro))
+            return canciones;
+
+        return canciones.Where(c =>
+            c.Contains(filtro, StringComparison.OrdinalIgnoreCase));
+    }
+}
